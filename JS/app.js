@@ -248,12 +248,14 @@
   /* ---------- Tampilan saat sudah login ---------- */
   async function initSession() {
     var adminPage = document.querySelector("[data-admin-page]");
+    var nav = document.querySelector(".nav");
+    var reg = nav && nav.querySelector(".nav-register");
+    var loginItem = nav && nav.querySelector(".nav-login");
     var profile = null;
-    try { profile = await currentProfile(); } catch (e) {
-      if (adminPage) window.location.replace("login.html");
-      return null;
-    }
+    try { profile = await currentProfile(); } catch (e) { profile = null; }
     if (!profile) {
+      if (reg) reg.hidden = false;
+      if (loginItem) loginItem.hidden = false;
       if (adminPage) window.location.replace("login.html");
       return null;
     }
@@ -261,30 +263,33 @@
       window.location.replace("index.html");
       return null;
     }
-    var role = roleOf(profile);
+    var role = ROLE_USER;
+    if (roleOf(profile) === ROLE_ADMIN) {
+      try {
+        var check = await getClient().rpc("is_admin");
+        if (!check.error && check.data === true) role = ROLE_ADMIN;
+      } catch (e) { /* Tanpa konfirmasi server, akses tetap dibatasi. */ }
+    }
     initNewsletter();
     if (adminPage && role !== ROLE_ADMIN) {
       window.location.replace("index.html");
       return null;
     }
 
-    var nav = document.querySelector(".nav");
     if (nav) {
-      var reg = nav.querySelector('a[href$="form.html"]');
-      if (reg && reg.parentNode) reg.parentNode.remove();
-      var login = nav.querySelector('a[href$="login.html"]');
-      var loginItem = login && login.parentNode;
+      if (reg) reg.remove();
       if (role === ROLE_ADMIN) {
         var adminItem = document.createElement("li");
         var adminLink = document.createElement("a");
         adminLink.href = "admin.html";
         adminLink.textContent = "Admin";
-        if (/\/admin\.html$/.test(window.location.pathname)) adminLink.setAttribute("aria-current", "page");
+        if (adminPage) adminLink.setAttribute("aria-current", "page");
         adminItem.appendChild(adminLink);
         nav.insertBefore(adminItem, loginItem || null);
       }
-      if (login && loginItem) {
+      if (loginItem) {
         loginItem.textContent = "";
+        loginItem.hidden = false;
         var btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "Keluar";
@@ -308,8 +313,9 @@
 
   /* ---------- Halaman admin ---------- */
   function initAdmin(access) {
-    if (!document.querySelector("[data-admin-page]")) return;
-    if (!access || access.role !== ROLE_ADMIN) return;
+    var panel = document.querySelector("[data-admin-page]");
+    if (!panel || !access || access.role !== ROLE_ADMIN) return;
+    panel.hidden = false;
     var tbody = document.getElementById("admin-users");
     var count = document.getElementById("admin-count");
     if (!tbody) return;
@@ -319,44 +325,6 @@
       td.textContent = text;
       row.appendChild(td);
       return td;
-    }
-
-    async function changeRole(account, nextRole, button) {
-      if (button) button.disabled = true;
-      var result;
-      try {
-        result = await getClient().rpc("admin_set_role", {
-          target_id: account.id,
-          new_role: nextRole
-        });
-      } catch (err) {
-        result = { error: { message: "" } };
-      }
-      if (result.error) {
-        var text = String(result.error.message || "");
-        if (/Hanya admin/i.test(text)) {
-          showMsg("Hanya admin yang dapat mengubah role.", "error");
-          window.location.href = "index.html";
-          return;
-        }
-        if (/Minimal harus ada satu admin/i.test(text)) {
-          showMsg("Minimal harus ada satu admin. Promosikan akun lain terlebih dahulu.", "error");
-        } else if (/tidak ditemukan/i.test(text)) {
-          showMsg("Akun tidak ditemukan.", "error");
-        } else if (/Role tidak valid/i.test(text)) {
-          showMsg("Role tidak valid.", "error");
-        } else {
-          showMsg("Gagal menyimpan perubahan role. Coba lagi.", "error");
-        }
-        await render();
-        return;
-      }
-      showMsg("Role " + (account.nama || account.email) + " sekarang " + (nextRole === ROLE_ADMIN ? "admin." : "user."), "ok");
-      if (account.id === access.profile.id) {
-        window.location.href = "index.html";
-        return;
-      }
-      await render();
     }
 
     async function render() {
@@ -381,7 +349,6 @@
       tbody.textContent = "";
       users.forEach(function (account) {
         var role = roleOf(account);
-        var nextRole = role === ROLE_ADMIN ? ROLE_USER : ROLE_ADMIN;
         var row = document.createElement("tr");
         addCell(row, String(account.nama || "-"));
         addCell(row, account.email || "-");
@@ -390,18 +357,6 @@
         badge.className = "role-tag role-tag--" + role;
         badge.textContent = role === ROLE_ADMIN ? "Admin" : "User";
         roleCell.appendChild(badge);
-        var actionCell = addCell(row, "");
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn btn--sm";
-        button.textContent = nextRole === ROLE_ADMIN ? "Jadikan admin" : "Jadikan user";
-        button.setAttribute("aria-label", button.textContent + ": " + (account.nama || account.email));
-        if (role === ROLE_ADMIN && adminCount === 1) {
-          button.disabled = true;
-          button.title = "Minimal harus ada satu admin.";
-        }
-        button.addEventListener("click", function () { return changeRole(account, nextRole, button); });
-        actionCell.appendChild(button);
         tbody.appendChild(row);
       });
     }
@@ -426,4 +381,8 @@
   initForms();
   initPosters();
   initSession().then(initAdmin);
+  // Jangan gunakan kembali panel atau menu dari sesi sebelum tombol Kembali ditekan.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) window.location.reload();
+  });
 })();

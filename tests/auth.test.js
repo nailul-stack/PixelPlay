@@ -104,7 +104,7 @@ function findButton(root, text) {
   return descendants(root).find(el => el.tagName === "BUTTON" && el.textContent === text) || null;
 }
 
-/* Backend tiruan: meniru Supabase Auth + tabel profiles dengan RLS dan RPC admin_set_role. */
+/* Backend tiruan: meniru Supabase Auth + tabel profiles dengan RLS dan RPC is_admin. */
 function createBackend() {
   const profiles = new Map();
   const sessions = new Map();
@@ -121,8 +121,8 @@ function createBackend() {
     return { ...rest, platforms: [...rest.platforms] };
   }
 
-  function adminCount() {
-    return [...profiles.values()].filter(profile => profile.role === "admin").length;
+  function isOwner(profile) {
+    return profile?.role === "admin" && profile.email === "nailulkhair2007@gmail.com";
   }
 
   function createSession(profile) {
@@ -144,7 +144,6 @@ function createBackend() {
 
   return {
     profiles,
-    adminCount,
     profileByEmail(value) {
       const found = [...profiles.values()].find(profile => profile.email === String(value).toLowerCase());
       return found ? publicProfile(found) : null;
@@ -177,7 +176,7 @@ function createBackend() {
         id,
         email: normalized,
         nama,
-        role: adminCount() === 0 ? "admin" : "user",
+        role: "user",
         genre: String(metadata.genre || ""),
         level: String(metadata.level || ""),
         platforms: Array.isArray(metadata.platforms) ? [...metadata.platforms] : [],
@@ -216,10 +215,10 @@ function createBackend() {
       if (single) {
         const idFilter = filters.find(([column]) => column === "id");
         const row = idFilter ? rows.find(profile => profile.id === idFilter[1]) : null;
-        const visible = row && (row.id === me.id || me.role === "admin");
+        const visible = row && (row.id === me.id || isOwner(me));
         return { data: visible ? publicProfile(row) : null, error: null };
       }
-      if (me.role !== "admin") rows = rows.filter(profile => profile.id === me.id);
+      if (!isOwner(me)) rows = rows.filter(profile => profile.id === me.id);
       for (const [column, value] of filters) {
         rows = rows.filter(profile => profile[column] === value);
       }
@@ -229,25 +228,10 @@ function createBackend() {
       }
       return { data: rows.map(publicProfile), error: null };
     },
-    setRole(token, args) {
+    isAdmin(token) {
       const session = sessionForToken(token);
       const me = session ? profiles.get(session.user.id) : null;
-      if (!me || me.role !== "admin") {
-        return { data: null, error: { message: "Hanya admin yang dapat mengubah role." } };
-      }
-      const targetId = args && args.target_id;
-      const newRole = args && args.new_role;
-      if (newRole !== "user" && newRole !== "admin") {
-        return { data: null, error: { message: "Role tidak valid." } };
-      }
-      const target = profiles.get(targetId);
-      if (!target) return { data: null, error: { message: "Akun tidak ditemukan." } };
-      if (target.role === newRole) return { data: null, error: null };
-      if (target.role === "admin" && adminCount() <= 1) {
-        return { data: null, error: { message: "Minimal harus ada satu admin." } };
-      }
-      target.role = newRole;
-      return { data: null, error: null };
+      return { data: isOwner(me), error: null };
     }
   };
 }
@@ -311,9 +295,9 @@ function createClient(backend, authStorage) {
       }
     },
     from,
-    async rpc(name, args) {
-      assert.equal(name, "admin_set_role");
-      return backend.setRole(readToken(), args);
+    async rpc(name) {
+      assert.equal(name, "is_admin");
+      return backend.isAdmin(readToken());
     }
   };
 }
@@ -351,7 +335,11 @@ function browser() {
     ]) {
       const li = new Element("li");
       const link = new Element("a");
-      link.href = href;
+      if (text === "Daftar" || text === "Login") {
+        li.className = text === "Daftar" ? "nav-register" : "nav-login";
+        li.hidden = true;
+      }
+      link.href = options.pretty ? "/html/" + href.replace(".html", "") : href;
       link.textContent = text;
       link.className = className;
       li.appendChild(link);
@@ -451,6 +439,7 @@ function browser() {
     }
 
     const window = {
+      addEventListener() {},
       location,
       PIXELPLAY_SUPABASE: {
         url: "https://contoh.supabase.co",
@@ -532,7 +521,7 @@ test("validasi pendaftaran dan preferensi game tersaring sebelum dikirim", async
 
   const profile = app.backend.profileByEmail(email);
   assert.equal(profile.nama, "Ana");
-  assert.equal(profile.role, "admin");
+  assert.equal(profile.role, "user");
   assert.equal(profile.genre, "action");
   assert.equal(profile.level, "rutin");
   assert.deepEqual(profile.platforms, ["pc", "ps5", "xbox"]);
@@ -542,7 +531,7 @@ test("validasi pendaftaran dan preferensi game tersaring sebelum dikirim", async
   assert.equal(app.localStorage.getItem(SESSION_KEY), null);
 });
 
-test("akun pertama admin, akun berikutnya user, email duplikat ditolak", async () => {
+test("semua pendaftar user, email duplikat ditolak", async () => {
   const app = browser();
   await registerUser(app);
 
@@ -552,14 +541,16 @@ test("akun pertama admin, akun berikutnya user, email duplikat ditolak", async (
   assert.equal(app.backend.profiles.size, 1);
 
   await registerUser(app, { email: "budi@example.org", nama: "Budi" });
-  assert.equal(app.backend.profileByEmail(email).role, "admin");
+  assert.equal(app.backend.profileByEmail(email).role, "user");
   assert.equal(app.backend.profileByEmail("budi@example.org").role, "user");
   assert.equal(app.backend.profiles.size, 2);
 });
 
 test("login, ingat saya, tampilan beranda, tautan admin, dan keluar", async () => {
   const app = browser();
-  await registerUser(app);
+  const email = "nailulkhair2007@gmail.com";
+  await registerUser(app, { email });
+  app.backend.profiles.get(app.backend.profileByEmail(email).id).role = "admin";
   await registerUser(app, { email: "budi@example.org", nama: "Budi" });
 
   const wrong = await app.open({ mode: "login", fields: { sandi: "keliru123" } });
@@ -567,13 +558,13 @@ test("login, ingat saya, tampilan beranda, tautan admin, dan keluar", async () =
   assert.match(wrong.error, /salah/);
 
   for (const ingat of ["", "ya"]) {
-    await loginUser(app, { ingat });
+    await loginUser(app, { ingat, email });
     const used = ingat ? app.localStorage : app.sessionStorage;
     const unused = ingat ? app.sessionStorage : app.localStorage;
     assert.ok(JSON.parse(used.getItem(SESSION_KEY)).access_token);
     assert.equal(unused.getItem(SESSION_KEY), null);
 
-    const home = await app.open();
+    const home = await app.open({ pretty: !!ingat });
     assert.ok(home.guestNodes.every(node => node.removed));
     assert.equal(home.footerColumn.removed, true);
     assert.equal(home.kicker.textContent, "> PLAYER 1: ANA");
@@ -581,7 +572,7 @@ test("login, ingat saya, tampilan beranda, tautan admin, dan keluar", async () =
     assert.ok(adminLink);
     assert.equal(adminLink.getAttribute("aria-current"), null);
     assert.ok(findButton(home.nav, "Keluar"));
-    assert.equal(findLink(home.nav, "form.html"), null);
+    assert.doesNotMatch(home.nav.textContent, /Daftar|Login/);
 
     const admin = await app.open({ adminPage: true });
     assert.equal(admin.count.textContent, "2 akun · 1 admin");
@@ -589,7 +580,7 @@ test("login, ingat saya, tampilan beranda, tautan admin, dan keluar", async () =
     assert.ok(adminNavLink);
     assert.equal(adminNavLink.getAttribute("aria-current"), "page");
     assert.equal(adminRow(admin, email).children[2].textContent, "Admin");
-    assert.equal(adminRow(admin, email).children[3].children[0].disabled, true);
+    assert.equal(adminRow(admin, email).children.length, 3);
     assert.equal(adminRow(admin, "budi@example.org").children[2].textContent, "User");
 
     await logoutUser(app);
@@ -610,46 +601,21 @@ test("login, ingat saya, tampilan beranda, tautan admin, dan keluar", async () =
   assert.equal(guest.location.replaced, "login.html");
 });
 
-test("admin bisa promosi user; admin terakhir dilindungi di tampilan dan di server", async () => {
+test("role admin pada alamat lain tidak membuka panel, menu tamu muncul setelah keluar", async () => {
   const app = browser();
   await registerUser(app);
-  await registerUser(app, { email: "budi@example.org", nama: "Budi" });
-  await registerUser(app, { email: "citra@example.org", nama: "Citra" });
-
+  app.backend.profiles.get(app.backend.profileByEmail(email).id).role = "admin";
   await loginUser(app);
-  let admin = await app.open({ adminPage: true });
-  assert.equal(admin.count.textContent, "3 akun · 1 admin");
-
-  const lastAdminButton = adminRow(admin, email).children[3].children[0];
-  assert.equal(lastAdminButton.disabled, true);
-  await admin.click(lastAdminButton);
-  assert.match(admin.error, /Minimal harus ada satu admin/);
-  assert.equal(app.backend.profileByEmail(email).role, "admin", "server harus menolak demosi admin terakhir");
-
-  admin = await app.open({ adminPage: true });
-  const promote = adminRow(admin, "budi@example.org").children[3].children[0];
-  assert.equal(promote.textContent, "Jadikan admin");
-  await admin.click(promote);
-  assert.match(admin.error, /sekarang admin/);
-  assert.equal(app.backend.profileByEmail("budi@example.org").role, "admin");
-  assert.equal(admin.count.textContent, "3 akun · 2 admin");
-
-  const demoteSelf = adminRow(admin, email).children[3].children[0];
-  assert.equal(demoteSelf.disabled, false);
-  assert.equal(demoteSelf.textContent, "Jadikan user");
-  await admin.click(demoteSelf);
-  assert.equal(admin.location.href, "index.html");
-  assert.equal(app.backend.profileByEmail(email).role, "user");
-  assert.equal(app.backend.profileByEmail("budi@example.org").role, "admin");
-
-  const home = await app.open();
-  assert.equal(findLink(home.nav, "admin.html"), null);
+  const home = await app.open({ pretty: true });
+  assert.doesNotMatch(home.nav.textContent, /Daftar|Login|Admin/);
+  assert.ok(findButton(home.nav, "Keluar"));
+  const admin = await app.open({ adminPage: true });
+  assert.equal(admin.location.replaced, "index.html");
+  assert.equal(admin.tbody.children.length, 0);
   await logoutUser(app);
-
-  await loginUser(app, { email: "budi@example.org" });
-  admin = await app.open({ adminPage: true });
-  assert.equal(admin.count.textContent, "3 akun · 1 admin");
-  assert.equal(adminRow(admin, "budi@example.org").children[3].children[0].disabled, true);
+  const guest = await app.open({ pretty: true });
+  assert.equal(guest.nav.querySelector(".nav-register").hidden, false);
+  assert.equal(guest.nav.querySelector(".nav-login").hidden, false);
 });
 
 test("semua halaman memuat Supabase lokal, config, lalu app.js; config hanya berisi kunci publik", () => {
@@ -663,6 +629,8 @@ test("semua halaman memuat Supabase lokal, config, lalu app.js; config hanya ber
     assert.ok(config > vendor, `${name}.html harus memuat config setelah pustaka Supabase`);
     assert.ok(app > config, `${name}.html harus memuat app.js setelah config`);
     assert.doesNotMatch(html, /localStorage/, `${name}.html tidak boleh lagi menyebut localStorage`);
+    assert.match(html, /class="nav-register" hidden/);
+    assert.match(html, /class="nav-login" hidden/);
   }
   assert.ok(existsSync(path.join(root, "JS/vendor/supabase.min.js")));
   const configSource = readFileSync(path.join(root, "JS/supabase-config.js"), "utf8");

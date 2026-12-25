@@ -6,9 +6,8 @@ Situs info jadwal rilis dan berita game untuk PC, PlayStation, Xbox, dan Nintend
 
 - Daftar akun dengan nama panggilan, email, kata sandi, platform, genre, dan frekuensi bermain.
 - Login, opsi "Ingat saya", dan logout.
-- Akun pertama yang mendaftar otomatis menjadi `admin`; akun berikutnya menjadi `user`.
-- Halaman admin untuk mempromosikan atau menurunkan role akun.
-- Proteksi admin terakhir dan Row Level Security di Supabase.
+- Semua pendaftar baru mendapat role `user`. Hanya akun pemilik dengan email yang cocok di Supabase Auth dan profil serta role `admin` dapat melihat daftar akun.
+- Panel admin bersifat baca saja. Pada instalasi baru, verifikasi kepemilikan akun sebelum menetapkan role pemilik secara manual di database.
 - Halaman beranda, berita, tentang, daftar, login, dan admin dalam HTML/CSS/JavaScript biasa.
 
 ## Teknologi
@@ -46,7 +45,7 @@ Klik kartu di Beranda, Berita, atau arsip untuk membuka `berita.html?game=...&da
 ## Konfigurasi Supabase
 
 - URL project dan publishable key ada di `JS/supabase-config.js`.
-- Skema database, RLS, trigger akun pertama, dan fungsi `admin_set_role` ada di `supabase/schema.sql`.
+- Skema database, RLS, trigger pendaftaran, dan fungsi `is_admin` ada di `supabase/schema.sql`.
 - Hanya URL dan publishable/anon key yang boleh ada di frontend. Jangan pernah menaruh `service_role` key atau database password di repo.
 - Setelah situs dipasang di domain produksi, tambahkan domain itu di **Authentication → URL Configuration** Supabase (Site URL dan Redirect URLs).
 - Konfirmasi email dinonaktifkan agar pengguna umum bisa langsung mendaftar tanpa SMTP sendiri. Jika ingin mengaktifkannya, siapkan custom SMTP terlebih dahulu.

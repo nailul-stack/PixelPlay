@@ -26,9 +26,11 @@ set search_path = ''
 as $$
   select exists (
     select 1
-    from public.profiles
-    where id = (select auth.uid())
-      and role = 'admin'
+    from public.profiles p join auth.users u on u.id = p.id
+    where p.id = (select auth.uid())
+      and p.role = 'admin'
+      and lower(u.email) = 'nailulkhair2007@gmail.com'
+      and lower(p.email) = lower(u.email)
   );
 $$;
 
@@ -42,7 +44,7 @@ for select
 to authenticated
 using (id = (select auth.uid()) or public.is_admin());
 
--- Akun pertama menjadi admin; akun berikutnya menjadi user.
+-- Semua pendaftar baru menjadi user.
 -- Pendaftaran dari aplikasi lewat Supabase Auth, bukan insert langsung ke profiles.
 create or replace function public.handle_new_user()
 returns trigger
@@ -51,15 +53,9 @@ security definer
 set search_path = ''
 as $$
 declare
-  first_admin boolean;
   display_name text;
   platforms_json jsonb;
 begin
-  perform pg_advisory_xact_lock(hashtext('public.profiles.role'));
-  select not exists (
-    select 1 from public.profiles where role = 'admin'
-  ) into first_admin;
-
   display_name := btrim(coalesce(new.raw_user_meta_data ->> 'nama', ''));
   if char_length(display_name) < 2 then
     raise exception 'Nama panggilan minimal 2 karakter.';
@@ -75,7 +71,7 @@ begin
     new.id,
     lower(coalesce(new.email, '')),
     display_name,
-    case when first_admin then 'admin' else 'user' end,
+    'user',
     coalesce(new.raw_user_meta_data ->> 'genre', ''),
     coalesce(new.raw_user_meta_data ->> 'level', ''),
     platforms_json
@@ -91,47 +87,5 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute function public.handle_new_user();
 
--- Admin mengubah role lewat fungsi ini supaya role tidak bisa diubah langsung dari browser.
-create or replace function public.admin_set_role(target_id uuid, new_role text)
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  target_role text;
-  admin_count integer;
-begin
-  if new_role is null or new_role not in ('user', 'admin') then
-    raise exception 'Role tidak valid.';
-  end if;
-  if not public.is_admin() then
-    raise exception 'Hanya admin yang dapat mengubah role.';
-  end if;
-
-  perform pg_advisory_xact_lock(hashtext('public.profiles.role'));
-
-  select role into target_role
-  from public.profiles
-  where id = target_id
-  for update;
-
-  if not found then
-    raise exception 'Akun tidak ditemukan.';
-  end if;
-  if target_role = new_role then
-    return;
-  end if;
-  if target_role = 'admin' then
-    select count(*) into admin_count from public.profiles where role = 'admin';
-    if admin_count <= 1 then
-      raise exception 'Minimal harus ada satu admin.';
-    end if;
-  end if;
-
-  update public.profiles set role = new_role where id = target_id;
-end;
-$$;
-
-revoke all on function public.admin_set_role(uuid, text) from public;
-grant execute on function public.admin_set_role(uuid, text) to authenticated;
+-- Hapus jalur promosi lama tanpa mengubah data akun.
+drop function if exists public.admin_set_role(uuid, text);
