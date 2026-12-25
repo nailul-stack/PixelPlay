@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Login | PixelPlay</title>
+		<meta name="description" content="Masuk ke akun PixelPlay.">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+		<link rel="stylesheet" href="../CSS/style.css">
+	</head>
+	<body id="top">
+		<a class="skip-link" href="#main">Lewati ke konten</a>
+		<header class="site-header">
+			<div class="container">
+				<a class="logo" href="index.html" aria-label="PixelPlay, ke beranda"><svg width="48" height="32" viewBox="0 0 24 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect class="px-a" x="3" y="2" width="18" height="1"/><rect class="px-a" x="1" y="3" width="22" height="8"/><rect class="px-a" x="2" y="11" width="6" height="3"/><rect class="px-a" x="16" y="11" width="6" height="3"/><rect class="px-d" x="4" y="6" width="6" height="2"/><rect class="px-d" x="6" y="4" width="2" height="6"/><rect class="px-y" x="15" y="5" width="2" height="2"/><rect class="px-c" x="18" y="7" width="2" height="2"/></svg><span>Pixel</span>Play</a>
+				<nav aria-label="Menu utama">
+					<ul class="nav">
+						<li><a href="index.html">Home</a></li>
+						<li><a href="about.html">About</a></li>
+						<li><a href="berita.html">Berita</a></li>
+						<li><a href="form.html" class="nav__cta">Daftar</a></li>
+						<li><a href="login.html" aria-current="page">Login</a></li>
+					</ul>
+				</nav>
+			</div>
+		</header>
+		<main id="main">
+			<div class="container">
+				<div class="page-head">
+					<h1>Login</h1>
+					<p>Masuk dengan email dan kata sandi akunmu.</p>
+				</div>
+
+				<div class="panel form-card" style="width:min(480px,100%)">
+					<form action="index.html" method="post" data-auth="login">
+						<div class="field">
+							<label for="login-email">Email</label>
+							<input type="email" id="login-email" name="email" required autocomplete="email" aria-describedby="login-email-err">
+							<p class="error" id="login-email-err">Masukkan alamat email yang valid.</p>
+						</div>
+						<div class="field">
+							<label for="login-sandi">Kata sandi</label>
+							<input type="password" id="login-sandi" name="sandi" required autocomplete="current-password">
+						</div>
+						<label class="choice"><input type="checkbox" name="ingat" value="ya"> Ingat saya di perangkat ini</label>
+						<p class="hint">Data akun tersimpan di server Supabase. Sesi login disimpan di browser ini.</p>
+						<p class="form-msg" id="form-msg" role="alert" hidden></p>
+						<div class="form-foot">
+							<button class="btn" type="submit">Masuk</button>
+						</div>
+					</form>
+				</div>
+				<p class="form-link">Belum punya akun? <a href="form.html">Buat akun</a></p>
+			</div>
+		</main>
+		<footer class="site-footer">
+			<div class="container">
+				<div class="footer-cols">
+					<nav aria-labelledby="fn-1">
+						<h2 class="footer-title" id="fn-1">PixelPlay</h2>
+						<ul class="footer-links">
+							<li><a href="about.html">Tentang Kami</a></li>
+							<li><a href="about.html#profil">Profil</a></li>
+							<li><a href="about.html#catatan">Sumber Data</a></li>
+							<li><a href="mailto:nailulkhair2007@gmail.com">Hubungi Kami</a></li>
+						</ul>
+					</nav>
+					<nav aria-labelledby="fn-2">
+						<h2 class="footer-title" id="fn-2">Jelajahi</h2>
+						<ul class="footer-links">
+							<li><a href="index.html">Home</a></li>
+							<li><a href="berita.html">Berita Game</a></li>
+							<li><a href="index.html#platform">Platform</a></li>
+							<li><a href="index.html#cara-pakai">Cara Pakai</a></li>
+						</ul>
+					</nav>
+					<nav aria-labelledby="fn-3">
+						<h2 class="footer-title" id="fn-3">Akun</h2>
+						<ul class="footer-links">
+							<li><a href="form.html">Buat Akun</a></li>
+							<li><a href="login.html">Login</a></li>
+						</ul>
+					</nav>
+				</div>
+				<div class="footer-bottom">
+					<p>&copy; 2026 PixelPlay. Nama game dan merek milik pemegang haknya.</p>
+					<a href="#top">Kembali ke atas</a>
+				</div>
+			</div>
+		</footer>
+		<script src="../JS/vendor/supabase.min.js" defer></script>
+		<script src="../JS/supabase-config.js" defer></script>
+		<script src="../JS/app.js" defer></script>
+	</body>
+</html>

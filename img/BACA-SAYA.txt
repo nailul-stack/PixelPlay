@@ -1,0 +1,17 @@
+FOLDER POSTER GAME
+
+Taruh gambar poster di folder ini dengan nama file persis seperti di bawah.
+Format .jpg, rasio 2:3 (contoh 400x600 px atau 800x1200 px).
+Poster yang belum ada akan tampil sebagai kotak placeholder.
+
+phantom-blade-zero.jpg  ->  Phantom Blade Zero
+call-of-duty-modern-warfare-4.jpg  ->  Call of Duty: Modern Warfare 4
+final-fantasy-resonance.jpg  ->  Final Fantasy Resonance
+tales-of-eternia-remastered.jpg  ->  Tales of Eternia Remastered
+castlevania-belmonts-curse.jpg  ->  Castlevania: Belmont's Curse
+enshrouded.jpg  ->  Enshrouded
+planet-zoo-2.jpg  ->  Planet Zoo 2
+star-wars-galactic-racer.jpg  ->  Star Wars: Galactic Racer
+rayman-legends-retold.jpg  ->  Rayman Legends Retold
+
+Pakai format lain (.png/.webp)? Ubah ekstensi pada atribut src di berita.html dan index.html.

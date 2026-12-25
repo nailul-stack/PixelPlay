@@ -1,0 +1,16 @@
+# Rahasia lokal
+.env
+.env.*
+*.local
+*.pem
+
+# Editor dan OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependensi dan log
+node_modules/
+npm-debug.log*
+*.log
