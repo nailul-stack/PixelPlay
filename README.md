@@ -58,5 +58,5 @@ node --test tests/auth.test.js
 ## Catatan hosting
 
 - Deploy seluruh isi folder project, bukan hanya folder `HTML/`, karena halaman memuat `../CSS`, `../JS`, dan `../img`.
-- Halaman utama berada di `HTML/index.html`. Untuk hosting statis, akses `/HTML/index.html` atau tambahkan redirect dari root ke halaman tersebut.
+- Halaman utama berada di `HTML/index.html`. File `index.html` di root mengarahkan pengunjung ke halaman tersebut.
 - Supabase Free dapat di-pause setelah 1 minggu tidak aktif dan tidak menyediakan backup otomatis.
