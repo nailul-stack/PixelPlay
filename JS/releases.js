@@ -1,6 +1,21 @@
 (() => {
 	"use strict";
 	const grid = document.getElementById("releases");
+	const search = document.getElementById("game-search");
+	const mobile = matchMedia("(max-width: 767px)");
+	function filterGames() {
+		const query = mobile.matches ? search.value.trim().toLowerCase() : "";
+		let matches = 0;
+		for (const item of grid.children) {
+			item.hidden = !item.querySelector("h3").textContent.toLowerCase().includes(query);
+			if (!item.hidden) matches++;
+		}
+		status.textContent = !query ? "" : matches ? `${matches} game ditemukan` : "Judul tidak ditemukan. Coba kata lain.";
+	}
+	if (search) {
+		search.addEventListener("input", filterGames);
+		mobile.addEventListener("change", () => { if (!search.disabled) filterGames(); });
+	}
 	const status = document.getElementById("release-status");
 	const platforms = new Map(Object.entries({
 		WIN: "PC", MAC: "macOS", LIN: "Linux", PS4: "PS4", PS5: "PS5",
@@ -272,6 +287,7 @@
 		observer.disconnect();
 		posters.clear();
 		grid.replaceChildren();
+		if (search) search.disabled = true;
 		status.textContent = "Memuat jadwal…";
 		const [year, number] = period.split("-");
 		const page = `List_of_video_games_released_in_${year}`;
@@ -307,6 +323,10 @@
 			const selected = games.slice(0, Number(grid.dataset.limit) || games.length);
 			grid.replaceChildren(...selected.map(game => card(game, period, label)));
 			status.textContent = games.length ? "" : `Belum ada jadwal rilis bertanggal untuk ${label}.`;
+			if (search && games.length) {
+				search.disabled = false;
+				filterGames();
+			}
 		} catch {
 			if (period !== activeMonth) return;
 			activeMonth = null;
