@@ -51,6 +51,14 @@ Klik kartu di Beranda, Berita, atau arsip untuk membuka `berita.html?game=...&da
 - Setelah situs dipasang di domain produksi, tambahkan domain itu di **Authentication → URL Configuration** Supabase (Site URL dan Redirect URLs).
 - Konfirmasi email dinonaktifkan agar pengguna umum bisa langsung mendaftar tanpa SMTP sendiri. Jika ingin mengaktifkannya, siapkan custom SMTP terlebih dahulu.
 
+## Email mingguan
+
+- Netlify membutuhkan `BREVO_API_KEY` (rahasia, izin email transaksional) dan `BREVO_SENDER_EMAIL` (alamat terverifikasi). Jangan simpan nilainya di Git. Setelah mengganti variabel, deploy ulang.
+- Pengguna dapat ikut saat mendaftar atau lewat Beranda setelah login. Pendaftaran akun saja tidak mengaktifkan email. Tautan konfirmasi berlaku 24 jam dan bisa diminta ulang setelah satu jam. Berhenti melalui Beranda atau tautan di email.
+- Netlify Blobs `weekly-mail` menyimpan email, platform saat berlangganan, status, waktu persetujuan, token acak dan penanda minggu pengiriman. Saat berhenti, alamat dan preferensi dihapus dari data langganan. Jika menghapus akun secara manual, hapus juga entri dengan ID yang sama di Blobs.
+- `weekly.mjs` dijadwalkan Senin pukul 08.00 WIB, dengan pemeriksaan antrean tiap jam sampai 21.00 WIB. Ringkasan berisi maksimal enam jadwal Senin–Minggu dan tautan berita. Tidak ada kiriman jika tidak ada rilis yang cocok. Batas aplikasi 250 ringkasan per Senin, bergantung pada waktu eksekusi, kuota Brevo dan Netlify. Periksa log fungsi untuk kegagalan.
+- `python serve.py` tidak mengirim email. Uji alur dan jadwal tanpa mengirim ke pengguna dengan `npm ci` dan `npm test` (Node.js 22.12+).
+
 ## Tes
 
 ```powershell

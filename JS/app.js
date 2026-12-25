@@ -149,7 +149,61 @@
       showMsg("Akun berhasil dibuat. Cek email untuk konfirmasi, lalu login.", "ok");
       return;
     }
+    if (option && !option.hidden && fd.get("newsletter") === "ya") {
+      const state = await newsletter("subscribe");
+      window.location.href = "index.html" + (state === "pending" ? "#newsletter" : "?mail=retry#newsletter");
+      return;
+    }
     window.location.href = "index.html";
+  }
+
+  async function newsletter(mode) {
+    try {
+      const session = (await getClient().auth.getSession()).data.session;
+      if (!session) return "login";
+      const response = await fetch("/api/newsletter?mode=" + mode, {
+        method: mode === "status" ? "GET" : "POST",
+        headers: { Authorization: "Bearer " + session.access_token },
+        signal: AbortSignal.timeout(18000)
+      });
+      return (await response.json()).status;
+    } catch { return "retry"; }
+  }
+
+  async function initNewsletter() {
+    const panel = document.getElementById("newsletter");
+    if (!panel) return;
+    const status = document.getElementById("newsletter-status");
+    const yes = document.getElementById("subscribe");
+    const no = document.getElementById("unsubscribe");
+    function render(state) {
+      panel.hidden = state === "disabled" || state === "login";
+      if (panel.hidden) return;
+      const pending = state === "pending" || state === "wait";
+      yes.hidden = state === "active";
+      yes.textContent = pending ? "Kirim ulang konfirmasi" : "Berlangganan";
+      no.hidden = !pending && state !== "active";
+      no.textContent = pending ? "Batalkan permintaan" : "Berhenti berlangganan";
+      status.textContent = ({
+        active: "Langganan aktif. Kamu bisa berhenti kapan saja.",
+        pending: "Cek kotak masuk atau spam. Tautan konfirmasi berlaku 24 jam.",
+        wait: "Cek email konfirmasi. Kamu bisa meminta tautan baru satu jam setelah permintaan terakhir.",
+        off: "Belum berlangganan. Kami akan mengirim tautan konfirmasi ke email akunmu."
+      })[state] || "Status langganan belum tersedia. Coba muat ulang halaman.";
+    }
+    async function change(mode) {
+      yes.disabled = no.disabled = true;
+      status.textContent = "Memproses permintaan…";
+      const state = await newsletter(mode);
+      if (state === "retry") status.textContent = "Permintaan gagal. Coba lagi nanti.";
+      else render(state);
+      yes.disabled = no.disabled = false;
+    }
+    yes.onclick = () => change("subscribe");
+    no.onclick = () => change("stop");
+    render(await newsletter("status"));
+    if (location.search.includes("mail=retry")) status.textContent = "Akun sudah dibuat. Pengiriman konfirmasi belum berhasil.";
+    if (location.hash === "#newsletter") panel.scrollIntoView();
   }
 
   /* ---------- Login ---------- */
@@ -208,6 +262,7 @@
       return null;
     }
     var role = roleOf(profile);
+    initNewsletter();
     if (adminPage && role !== ROLE_ADMIN) {
       window.location.replace("index.html");
       return null;
@@ -363,6 +418,11 @@
     });
   }
 
+  const option = document.getElementById("newsletter-option");
+  if (option) {
+    fetch("/api/newsletter?mode=available").then(response => response.json())
+      .then(data => { option.hidden = data.status !== "ready"; }).catch(() => {});
+  }
   initForms();
   initPosters();
   initSession().then(initAdmin);

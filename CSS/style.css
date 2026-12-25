@@ -338,6 +338,7 @@ input:user-invalid ~ .error { display: block; }
 .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 .form-msg { padding: var(--space-3); background: var(--color-surface); border-left: 8px solid var(--color-border); }
 .form-msg[hidden] { display: none; }
+#newsletter [hidden] { display: none; }
 .form-msg--error { border-left-color: var(--color-danger); }
 .form-msg--ok { border-left-color: var(--color-success); }
 .form-link { margin-top: var(--space-4); text-align: center; color: var(--color-muted); }

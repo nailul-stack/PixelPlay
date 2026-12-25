@@ -6,6 +6,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "htmlparser2": "^12.0.0"
   }
 }
