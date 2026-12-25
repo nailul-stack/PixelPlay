@@ -12,5 +12,8 @@ Thumbs.db
 
 # Dependensi dan log
 node_modules/
+dist/
+.netlify/
+__pycache__/
 npm-debug.log*
 *.log

@@ -4,11 +4,11 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Berita | PixelPlay</title>
-		<meta name="description" content="Jadwal rilis game PC dan konsol Oktober 2026.">
+		<meta name="description" content="Jadwal rilis game PC dan konsol bulan ini.">
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-		<link rel="stylesheet" href="../CSS/style.css">
+		<link rel="stylesheet" href="../CSS/style.css?v=berita">
 	</head>
 	<body id="top">
 		<a class="skip-link" href="#main">Lewati ke konten</a>
@@ -27,11 +27,31 @@
 			</div>
 		</header>
 		<main id="main">
+			<template id="story-template">
+				<a href="berita.html">← Kembali ke Berita</a>
+				<article class="story">
+					<div class="stack">
+						<h1></h1>
+						<p id="story-lead"></p>
+						<p id="story-info"></p>
+						<p id="story-description"></p>
+						<p id="story-links"></p>
+						<h2 class="section__title">Kabar terbaru</h2>
+						<p id="news-status" role="status">Memuat kabar terbaru…</p>
+						<div id="news-items"></div>
+					</div>
+				</article>
+			</template>
 			<div class="container">
 				<div class="page-head">
 					<h1>Berita</h1>
-					<p>Jadwal rilis game PC dan konsol bulan Oktober 2026, urut dari tanggal terbaru.</p>
+					<p id="release-title">Jadwal rilis game PC dan konsol bulan ini</p>
 				</div>
+				<p id="release-status" role="status">Memuat jadwal…</p>
+				<div class="grid" id="releases"></div>
+				<p class="notice"><a id="release-source" href="https://en.wikipedia.org/">Sumber: Wikipedia bahasa Inggris</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Jadwal dan platform bisa berubah.</p>
+				<details class="section">
+				<summary>Arsip Oktober 2026</summary>
 				<div class="grid">
 					<article class="card">
 						<figure class="card__poster"><span class="card__poster-empty" aria-hidden="true">POSTER<small>img/phantom-blade-zero.jpg</small></span><img src="../img/phantom-blade-zero.jpg" alt="Poster Phantom Blade Zero" width="400" height="600" loading="lazy"></figure>
@@ -110,6 +130,7 @@
 				<section class="section">
 					<p class="notice">Sumber: daftar rilis VGC dan Sports Digest per 15 Oktober 2026. Platform dan tanggal bisa berubah.</p>
 				</section>
+				</details>
 			</div>
 		</main>
 		<footer class="site-footer">
@@ -150,5 +171,6 @@
 		<script src="../JS/vendor/supabase.min.js" defer></script>
 		<script src="../JS/supabase-config.js" defer></script>
 		<script src="../JS/app.js" defer></script>
+		<script src="../JS/releases.js" defer></script>
 	</body>
 </html>

@@ -8,7 +8,7 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-		<link rel="stylesheet" href="../CSS/style.css">
+		<link rel="stylesheet" href="../CSS/style.css?v=berita">
 	</head>
 	<body id="top">
 		<a class="skip-link" href="#main">Lewati ke konten</a>
@@ -44,7 +44,11 @@
 
 			<section class="section">
 				<div class="container">
-					<h2 class="section__title">Rilis Oktober 2026</h2>
+					<h2 class="section__title" id="release-title">Rilis bulan ini</h2>
+					<p id="release-status" role="status">Memuat jadwal…</p>
+					<div class="grid" id="releases" data-limit="3"></div>
+					<noscript>
+					<h2 class="section__title">Arsip Oktober 2026</h2>
 					<div class="grid">
 						<article class="card">
 							<figure class="card__poster"><span class="card__poster-empty" aria-hidden="true">POSTER<small>img/call-of-duty-modern-warfare-4.jpg</small></span><img src="../img/call-of-duty-modern-warfare-4.jpg" alt="Poster Call of Duty: Modern Warfare 4" width="400" height="600" loading="lazy"></figure>
@@ -72,6 +76,7 @@
 							</div>
 						</article>
 					</div>
+					</noscript>
 					<p style="margin-top:24px"><a class="btn btn--alt" href="berita.html">Lihat Semua Berita</a></p>
 				</div>
 			</section>
@@ -144,5 +149,6 @@
 		<script src="../JS/vendor/supabase.min.js" defer></script>
 		<script src="../JS/supabase-config.js" defer></script>
 		<script src="../JS/app.js" defer></script>
+		<script src="../JS/releases.js" defer></script>
 	</body>
 </html>

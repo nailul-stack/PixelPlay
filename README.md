@@ -33,13 +33,15 @@ tests/auth.test.js
 
 ## Menjalankan secara lokal
 
-Jangan buka halaman lewat `file://`. Jalankan server statis dari root project:
+Jalankan server lokal dari root project agar pencarian poster Steam tersedia:
 
 ```powershell
-python -m http.server 5500 --bind ::
+python serve.py
 ```
 
-Lalu buka `http://localhost:5500/HTML/form.html`.
+Lalu buka `http://localhost:5500/HTML/berita.html`. Jadwal dari Wikipedia dan pencarian poster berganti bulan mengikuti waktu Jakarta, termasuk saat tab tetap terbuka. Saat kartu mendekati layar, situs mencari poster di Steam, IGDB melalui Backloggd, metadata Steam melalui SteamCMD, lalu artikel Wikipedia. Untuk beberapa edisi khusus, sampul game dasar dapat digunakan. Jika gambar tidak ditemukan, kartu menampilkan nama game. Server statis biasa tidak menyediakan `/api/poster` dan `/api/cover`.
+
+Klik kartu di Beranda, Berita, atau arsip untuk membuka `berita.html?game=...&date=...`. Ringkasan dibuat dari jadwal rilis. `/api/news` mengambil deskripsi dan berita Steam, dengan Google News sebagai cadangan jika Steam tidak memiliki berita. Jadwal dan kabar diperbarui setiap Senin mulai pukul 00.00 WIB saat halaman terbuka atau dikunjungi kembali. Daftar rilis juga berganti pada awal bulan. Teks sumber bisa berbahasa Inggris.
 
 ## Konfigurasi Supabase
 
@@ -57,6 +59,6 @@ node --test tests/auth.test.js
 
 ## Catatan hosting
 
-- Deploy seluruh isi folder project, bukan hanya folder `HTML/`, karena halaman memuat `../CSS`, `../JS`, dan `../img`.
+- Netlify menjalankan `npm run build` untuk menyalin berkas situs ke `dist/`. `netlify/functions/game.mjs` melayani `/api/poster`, `/api/cover`, dan `/api/news` tanpa server Python. Pengaturan ada di `netlify.toml`.
 - Halaman utama berada di `HTML/index.html`. File `index.html` di root mengarahkan pengunjung ke halaman tersebut.
 - Supabase Free dapat di-pause setelah 1 minggu tidak aktif dan tidak menyediakan backup otomatis.
